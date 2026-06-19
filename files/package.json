@@ -1,0 +1,42 @@
+{
+  "name": "captura-pediatrica",
+  "version": "1.0.0",
+  "description": "Sistema de registro de pacientes y consultas pediátricas.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack-win": "electron-builder --win --x64",
+    "pack-mac": "electron-builder --mac"
+  },
+  "author": "Gera199-pokedev",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.capturapediatrica.app",
+    "productName": "Captura Pediátrica",
+    "files": [
+      "index.html",
+      "main.js",
+      "preload.js",
+      "assets/**/*"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.medical"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Gera199-pokedev/Pediatric-data-colector.git"
+  },
+  "homepage": "https://github.com/Gera199-pokedev/Pediatric-data-colector"
+}

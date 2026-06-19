@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="apple-mobile-web-app-title" content="Captura Pediátrica">
+    <title>Captura Pediátrica</title>
+    <style>
+        :root {
+            --bg: #f0f4f8;
+            --card: #ffffff;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --success: #059669;
+            --radius: 12px;
+            --shadow: 0 4px 24px rgba(15, 23, 42, 0.08);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, var(--bg) 50%, #f0fdf4 100%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .container { max-width: 760px; margin: 0 auto; }
+
+        header { text-align: center; margin-bottom: 2rem; }
+        header h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 0.5rem; }
+        header p { color: var(--muted); font-size: 0.95rem; }
+        .icon-header { font-size: 2.5rem; margin-bottom: 0.5rem; }
+
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border);
+        }
+
+        .card h2 {
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--bg);
+            color: var(--primary);
+        }
+
+        .vista { display: none; }
+        .vista.activa { display: block; }
+
+        .menu-opciones {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .menu-btn {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            width: 100%;
+            padding: 1.25rem 1.5rem;
+            background: var(--card);
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            cursor: pointer;
+            text-align: left;
+            transition: border-color 0.2s, box-shadow 0.2s, transform 0.1s;
+        }
+
+        .menu-btn:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow);
+        }
+
+        .menu-btn:active { transform: scale(0.99); }
+
+        .menu-btn .icono {
+            font-size: 1.75rem;
+            width: 48px;
+            text-align: center;
+        }
+
+        .menu-btn .texto strong {
+            display: block;
+            font-size: 1rem;
+            color: var(--text);
+            margin-bottom: 0.2rem;
+        }
+
+        .menu-btn .texto span {
+            font-size: 0.85rem;
+            color: var(--muted);
+            font-weight: 400;
+        }
+
+        .form-grid { display: grid; gap: 1.25rem; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+        .form-row-triple { grid-template-columns: 1fr 1fr 1fr; }
+
+        @media (max-width: 560px) {
+            .form-row, .form-row-triple { grid-template-columns: 1fr; }
+        }
+
+        label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 0.65rem 0.85rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            background: #fafbfc;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+            background: #fff;
+        }
+
+        textarea { resize: vertical; min-height: 80px; }
+
+        .radio-group { display: flex; gap: 1.5rem; margin-top: 0.25rem; }
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .radio-group input[type="radio"] { width: auto; accent-color: var(--primary); }
+
+        .actions { display: flex; gap: 0.75rem; margin-top: 0.5rem; flex-wrap: wrap; }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        button:active { transform: scale(0.98); }
+
+        .btn-primary { background: var(--primary); color: white; flex: 1; min-width: 140px; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-secondary { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+        .btn-secondary:hover { background: var(--border); }
+        .btn-link {
+            background: none;
+            color: var(--primary);
+            padding: 0.5rem 0;
+            font-size: 0.9rem;
+        }
+
+        .dato {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--bg);
+            gap: 1rem;
+        }
+        .dato:last-child { border-bottom: none; }
+        .dato-label { font-size: 0.85rem; font-weight: 600; color: var(--muted); min-width: 180px; }
+        .dato-valor { font-size: 0.95rem; text-align: right; word-break: break-word; }
+
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .badge-si { background: #d1fae5; color: var(--success); }
+        .badge-no { background: #fee2e2; color: #dc2626; }
+
+        .info-paciente {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.25rem;
+        }
+        .info-paciente h3 { font-size: 0.95rem; color: var(--primary); margin-bottom: 0.5rem; }
+        .info-paciente p { font-size: 0.9rem; color: var(--text); }
+
+        .busqueda-bar {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+        }
+        .busqueda-bar input { flex: 1; }
+
+        .lista-resultados { display: grid; gap: 0.75rem; }
+
+        .item-paciente {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            background: #fafbfc;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .item-paciente:hover {
+            border-color: var(--primary);
+            background: #fff;
+        }
+
+        .item-paciente strong {
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .item-paciente span {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .item-consulta {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #fafbfc;
+            margin-bottom: 0.75rem;
+            overflow: hidden;
+        }
+
+        .item-consulta:last-child { margin-bottom: 0; }
+
+        .item-consulta-resumen {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            width: 100%;
+            padding: 1rem 1.25rem;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            text-align: left;
+            font-family: inherit;
+            transition: background 0.2s;
+        }
+
+        .item-consulta-resumen:hover { background: #fff; }
+
+        .item-consulta-resumen strong {
+            font-size: 0.95rem;
+            color: var(--text);
+        }
+
+        .item-consulta-resumen .fecha-consulta {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-left: auto;
+        }
+
+        .item-consulta-resumen .chevron {
+            font-size: 0.75rem;
+            color: var(--primary);
+            transition: transform 0.2s;
+        }
+
+        .item-consulta.abierto .chevron { transform: rotate(90deg); }
+
+        .item-consulta-detalle {
+            display: none;
+            padding: 1rem 1.25rem 1.25rem;
+            border-top: 1px solid var(--border);
+            background: #fff;
+        }
+
+        .item-consulta.abierto .item-consulta-detalle { display: block; }
+
+        .item-consulta .dato {
+            padding: 0.5rem 0;
+        }
+
+        .item-consulta .dato-label {
+            min-width: 200px;
+        }
+
+        .item-consulta .dato-valor {
+            text-align: left;
+            flex: 1;
+        }
+
+        .vacio {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        .filtro-fecha {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+            flex-wrap: wrap;
+        }
+        .filtro-fecha > div { flex: 1; min-width: 140px; }
+
+        .grupo-fecha {
+            margin-bottom: 1.5rem;
+        }
+
+        .grupo-fecha h3 {
+            font-size: 0.9rem;
+            color: var(--primary);
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.4rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .mensaje-exito {
+            background: #d1fae5;
+            color: var(--success);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .seccion-titulo {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .app-mac body,
+        body.app-mac {
+            -webkit-font-smoothing: antialiased;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="icon-header">🩺</div>
+            <h1>Captura Pediátrica</h1>
+            <p id="subtitulo">Sistema de registro de pacientes y consultas</p>
+        </header>
+
+        <!-- MENÚ PRINCIPAL -->
+        <div id="vista-menu" class="vista activa">
+            <div class="card">
+                <h2>Menú</h2>
+                <div class="menu-opciones">
+                    <button class="menu-btn" data-vista="nuevo">
+                        <span class="icono">👶</span>
+                        <span class="texto">
+                            <strong>Paciente nuevo</strong>
+                            <span>Registrar un paciente y su primera consulta</span>
+                        </span>
+                    </button>
+                    <button class="menu-btn" data-vista="historial">
+                        <span class="icono">📅</span>
+                        <span class="texto">
+                            <strong>Historial</strong>
+                            <span>Ver consultas ordenadas por fecha</span>
+                        </span>
+                    </button>
+                    <button class="menu-btn" data-vista="busqueda">
+                        <span class="icono">🔍</span>
+                        <span class="texto">
+                            <strong>Búsqueda de paciente</strong>
+                            <span>Buscar paciente existente y agregar consulta</span>
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PACIENTE NUEVO -->
+        <div id="vista-nuevo" class="vista">
+            <div class="card">
+                <div class="seccion-titulo">
+                    <h2>Paciente nuevo</h2>
+                    <button class="btn-link" data-volver>← Volver al menú</button>
+                </div>
+                <div id="mensaje-nuevo"></div>
+                <form id="form-nuevo" class="form-grid">
+                    <div class="form-row">
+                        <div>
+                            <label for="nuevo-nombre">Nombre del paciente</label>
+                            <input type="text" id="nuevo-nombre" name="nombre" required>
+                        </div>
+                        <div>
+                            <label for="nuevo-apellidos">Apellidos del paciente</label>
+                            <input type="text" id="nuevo-apellidos" name="apellidos" required>
+                        </div>
+                    </div>
+                    <div class="form-row form-row-triple">
+                        <div>
+                            <label for="nuevo-edad">Edad del paciente</label>
+                            <input type="number" id="nuevo-edad" name="edad" min="0" required>
+                        </div>
+                        <div>
+                            <label for="nuevo-peso">Peso del paciente (kg)</label>
+                            <input type="number" id="nuevo-peso" name="peso" min="0" step="0.1" required>
+                        </div>
+                        <div>
+                            <label for="nuevo-altura">Altura del paciente (cm)</label>
+                            <input type="number" id="nuevo-altura" name="altura" min="0" step="0.1" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div>
+                            <label for="nuevo-padre">Nombre del padre</label>
+                            <input type="text" id="nuevo-padre" name="nombrePadre" required>
+                        </div>
+                        <div>
+                            <label for="nuevo-madre">Nombre de la madre</label>
+                            <input type="text" id="nuevo-madre" name="nombreMadre" required>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="nuevo-historia-padres">Historia patológica de los padres</label>
+                        <textarea id="nuevo-historia-padres" name="historiaPatologicaPadres" placeholder="Antecedentes médicos relevantes de padre y madre..."></textarea>
+                    </div>
+                    <div>
+                        <label for="nuevo-fecha">Fecha de consulta</label>
+                        <input type="date" id="nuevo-fecha" name="fecha" required>
+                    </div>
+                    <div>
+                        <label for="nuevo-causa">Causa aparente por visita</label>
+                        <textarea id="nuevo-causa" name="causaVisita" required></textarea>
+                    </div>
+                    <div>
+                        <label for="nuevo-hipotesis">Hipótesis del malestar</label>
+                        <textarea id="nuevo-hipotesis" name="hipotesisMalestar" required></textarea>
+                    </div>
+                    <div>
+                        <label>¿Recetó medicamento?</label>
+                        <div class="radio-group">
+                            <label><input type="radio" name="recetoMedicamento" value="si" required> Sí</label>
+                            <label><input type="radio" name="recetoMedicamento" value="no"> No</label>
+                        </div>
+                    </div>
+                    <div class="actions">
+                        <button type="submit" class="btn-primary">Guardar paciente</button>
+                        <button type="reset" class="btn-secondary">Limpiar</button>
+                    </div>
+                </form>
+            </div>
+            <div class="card" id="resultado-nuevo" style="display:none">
+                <h2>Datos guardados</h2>
+                <div id="datos-nuevo"></div>
+            </div>
+        </div>
+
+        <!-- BÚSQUEDA DE PACIENTE -->
+        <div id="vista-busqueda" class="vista">
+            <div class="card">
+                <div class="seccion-titulo">
+                    <h2>Búsqueda de paciente</h2>
+                    <button class="btn-link" data-volver>← Volver al menú</button>
+                </div>
+                <div class="busqueda-bar">
+                    <input type="text" id="input-busqueda" placeholder="Buscar por nombre o apellidos...">
+                    <button class="btn-primary" id="btn-buscar" style="flex:0">Buscar</button>
+                </div>
+                <div id="lista-busqueda" class="lista-resultados"></div>
+            </div>
+
+            <div class="card" id="card-consulta-existente" style="display:none">
+                <h2>Nueva consulta</h2>
+                <div id="info-paciente-seleccionado" class="info-paciente"></div>
+                <div id="mensaje-existente"></div>
+                <form id="form-existente" class="form-grid">
+                    <div class="form-row form-row-triple">
+                        <div>
+                            <label for="exist-edad">Edad actual</label>
+                            <input type="number" id="exist-edad" name="edad" min="0" required>
+                        </div>
+                        <div>
+                            <label for="exist-peso">Peso actual (kg)</label>
+                            <input type="number" id="exist-peso" name="peso" min="0" step="0.1" required>
+                        </div>
+                        <div>
+                            <label for="exist-altura">Altura actual (cm)</label>
+                            <input type="number" id="exist-altura" name="altura" min="0" step="0.1" required>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="exist-fecha">Fecha de consulta</label>
+                        <input type="date" id="exist-fecha" name="fecha" required>
+                    </div>
+                    <div>
+                        <label for="exist-causa">Causa aparente por visita</label>
+                        <textarea id="exist-causa" name="causaVisita" required></textarea>
+                    </div>
+                    <div>
+                        <label for="exist-hipotesis">Hipótesis del malestar</label>
+                        <textarea id="exist-hipotesis" name="hipotesisMalestar" required></textarea>
+                    </div>
+                    <div>
+                        <label>¿Recetó medicamento?</label>
+                        <div class="radio-group">
+                            <label><input type="radio" name="recetoMedicamento" value="si" required> Sí</label>
+                            <label><input type="radio" name="recetoMedicamento" value="no"> No</label>
+                        </div>
+                    </div>
+                    <div class="actions">
+                        <button type="submit" class="btn-primary">Guardar consulta</button>
+                        <button type="button" class="btn-secondary" id="btn-cancelar-consulta">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- HISTORIAL -->
+        <div id="vista-historial" class="vista">
+            <div class="card">
+                <div class="seccion-titulo">
+                    <h2>Historial de consultas</h2>
+                    <button class="btn-link" data-volver>← Volver al menú</button>
+                </div>
+                <div class="filtro-fecha">
+                    <div>
+                        <label for="filtro-desde">Desde</label>
+                        <input type="date" id="filtro-desde">
+                    </div>
+                    <div>
+                        <label for="filtro-hasta">Hasta</label>
+                        <input type="date" id="filtro-hasta">
+                    </div>
+                    <div style="display:flex;align-items:flex-end">
+                        <button class="btn-secondary" id="btn-limpiar-filtro">Limpiar filtro</button>
+                    </div>
+                </div>
+                <div id="lista-historial"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'captura_pediatrica_db';
+
+        const camposPacienteDetalle = [
+            { key: 'nombrePadre', label: 'Nombre del padre' },
+            { key: 'nombreMadre', label: 'Nombre de la madre' },
+            { key: 'historiaPatologicaPadres', label: 'Historia patológica de los padres' }
+        ];
+
+        const camposConsulta = [
+            { key: 'edad', label: 'Edad' },
+            { key: 'peso', label: 'Peso', suffix: ' kg' },
+            { key: 'altura', label: 'Altura', suffix: ' cm' },
+            { key: 'causaVisita', label: 'Causa aparente por visita' },
+            { key: 'hipotesisMalestar', label: 'Hipótesis del malestar' },
+            { key: 'recetoMedicamento', label: '¿Recetó medicamento?', esBoolean: true }
+        ];
+
+        let pacienteSeleccionadoId = null;
+
+        function generarId() {
+            return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+        }
+
+        function obtenerDB() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            return data ? JSON.parse(data) : { pacientes: [] };
+        }
+
+        function guardarDB(db) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        }
+
+        function formatearFecha(iso) {
+            const [y, m, d] = iso.split('-');
+            return `${d}/${m}/${y}`;
+        }
+
+        function hoyISO() {
+            return new Date().toISOString().slice(0, 10);
+        }
+
+        function mostrarVista(id) {
+            document.querySelectorAll('.vista').forEach(v => v.classList.remove('activa'));
+            document.getElementById('vista-' + id).classList.add('activa');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderValor(campo, valor) {
+            if (valor === undefined || valor === null || valor === '') return '—';
+            if (campo.esBoolean) {
+                return valor
+                    ? '<span class="badge badge-si">Sí</span>'
+                    : '<span class="badge badge-no">No</span>';
+            }
+            if (campo.esFecha) return formatearFecha(valor);
+            if (campo.suffix) return valor + campo.suffix;
+            return valor;
+        }
+
+        function renderDatos(campos, datos) {
+            return campos.map(campo => `
+                <div class="dato">
+                    <span class="dato-label">${campo.label}</span>
+                    <span class="dato-valor">${renderValor(campo, datos[campo.key])}</span>
+                </div>
+            `).join('');
+        }
+
+        function mostrarMensaje(contenedorId, texto) {
+            const el = document.getElementById(contenedorId);
+            el.innerHTML = `<div class="mensaje-exito">${texto}</div>`;
+            setTimeout(() => { el.innerHTML = ''; }, 4000);
+        }
+
+        // --- MENÚ ---
+        document.querySelectorAll('.menu-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const vista = btn.dataset.vista;
+                mostrarVista(vista);
+                if (vista === 'historial') renderHistorial();
+                if (vista === 'busqueda') {
+                    document.getElementById('input-busqueda').value = '';
+                    document.getElementById('lista-busqueda').innerHTML = '';
+                    document.getElementById('card-consulta-existente').style.display = 'none';
+                }
+            });
+        });
+
+        document.querySelectorAll('[data-volver]').forEach(btn => {
+            btn.addEventListener('click', () => mostrarVista('menu'));
+        });
+
+        // --- PACIENTE NUEVO ---
+        document.getElementById('nuevo-fecha').value = hoyISO();
+
+        document.getElementById('form-nuevo').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const fd = new FormData(this);
+            const datos = Object.fromEntries(fd.entries());
+            datos.recetoMedicamento = datos.recetoMedicamento === 'si';
+
+            const db = obtenerDB();
+            const paciente = {
+                id: generarId(),
+                nombre: datos.nombre,
+                apellidos: datos.apellidos,
+                nombrePadre: datos.nombrePadre,
+                nombreMadre: datos.nombreMadre,
+                historiaPatologicaPadres: datos.historiaPatologicaPadres || '',
+                consultas: [{
+                    id: generarId(),
+                    fecha: datos.fecha,
+                    edad: datos.edad,
+                    peso: datos.peso,
+                    altura: datos.altura,
+                    causaVisita: datos.causaVisita,
+                    hipotesisMalestar: datos.hipotesisMalestar,
+                    recetoMedicamento: datos.recetoMedicamento
+                }]
+            };
+
+            db.pacientes.push(paciente);
+            guardarDB(db);
+
+            const resultado = document.getElementById('resultado-nuevo');
+            const datosEl = document.getElementById('datos-nuevo');
+            datosEl.innerHTML = `
+                <div class="dato"><span class="dato-label">Paciente</span><span class="dato-valor">${paciente.nombre} ${paciente.apellidos}</span></div>
+                ${renderDatos(camposPacienteDetalle, paciente)}
+                ${renderDatos(camposConsulta, paciente.consultas[0])}
+            `;
+            resultado.style.display = 'block';
+            mostrarMensaje('mensaje-nuevo', 'Paciente registrado correctamente.');
+            this.reset();
+            document.getElementById('nuevo-fecha').value = hoyISO();
+        });
+
+        // --- BÚSQUEDA ---
+        function buscarPacientes(termino) {
+            const db = obtenerDB();
+            const t = termino.trim().toLowerCase();
+            if (!t) return [];
+            return db.pacientes.filter(p => {
+                const nombreCompleto = `${p.nombre} ${p.apellidos}`.toLowerCase();
+                return nombreCompleto.includes(t) ||
+                    p.nombre.toLowerCase().includes(t) ||
+                    p.apellidos.toLowerCase().includes(t);
+            });
+        }
+
+        function renderBusqueda(pacientes) {
+            const lista = document.getElementById('lista-busqueda');
+            if (pacientes.length === 0) {
+                lista.innerHTML = '<div class="vacio">No se encontraron pacientes con ese nombre.</div>';
+                return;
+            }
+            lista.innerHTML = pacientes.map(p => {
+                const ultima = p.consultas[p.consultas.length - 1];
+                return `
+                    <div class="item-paciente" data-id="${p.id}">
+                        <strong>${p.nombre} ${p.apellidos}</strong>
+                        <span>${p.consultas.length} consulta(s) · Última: ${formatearFecha(ultima.fecha)}</span>
+                    </div>
+                `;
+            }).join('');
+
+            lista.querySelectorAll('.item-paciente').forEach(item => {
+                item.addEventListener('click', () => seleccionarPaciente(item.dataset.id));
+            });
+        }
+
+        function seleccionarPaciente(id) {
+            const db = obtenerDB();
+            const paciente = db.pacientes.find(p => p.id === id);
+            if (!paciente) return;
+
+            pacienteSeleccionadoId = id;
+            const ultima = paciente.consultas[paciente.consultas.length - 1];
+
+            document.getElementById('info-paciente-seleccionado').innerHTML = `
+                <h3>${paciente.nombre} ${paciente.apellidos}</h3>
+                <p>Padre: ${paciente.nombrePadre} · Madre: ${paciente.nombreMadre}</p>
+                <p>Historia patológica de los padres: ${paciente.historiaPatologicaPadres || '—'}</p>
+                <p>Consultas registradas: ${paciente.consultas.length}</p>
+            `;
+
+            document.getElementById('exist-edad').value = ultima.edad;
+            document.getElementById('exist-peso').value = ultima.peso;
+            document.getElementById('exist-altura').value = ultima.altura || '';
+            document.getElementById('exist-fecha').value = hoyISO();
+            document.getElementById('card-consulta-existente').style.display = 'block';
+            document.getElementById('card-consulta-existente').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        document.getElementById('btn-buscar').addEventListener('click', () => {
+            renderBusqueda(buscarPacientes(document.getElementById('input-busqueda').value));
+        });
+
+        document.getElementById('input-busqueda').addEventListener('keydown', e => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                renderBusqueda(buscarPacientes(e.target.value));
+            }
+        });
+
+        document.getElementById('btn-cancelar-consulta').addEventListener('click', () => {
+            document.getElementById('card-consulta-existente').style.display = 'none';
+            pacienteSeleccionadoId = null;
+        });
+
+        document.getElementById('form-existente').addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (!pacienteSeleccionadoId) return;
+
+            const fd = new FormData(this);
+            const datos = Object.fromEntries(fd.entries());
+            datos.recetoMedicamento = datos.recetoMedicamento === 'si';
+
+            const db = obtenerDB();
+            const paciente = db.pacientes.find(p => p.id === pacienteSeleccionadoId);
+            if (!paciente) return;
+
+            paciente.consultas.push({
+                id: generarId(),
+                fecha: datos.fecha,
+                edad: datos.edad,
+                peso: datos.peso,
+                altura: datos.altura,
+                causaVisita: datos.causaVisita,
+                hipotesisMalestar: datos.hipotesisMalestar,
+                recetoMedicamento: datos.recetoMedicamento
+            });
+
+            guardarDB(db);
+            mostrarMensaje('mensaje-existente', 'Consulta guardada correctamente.');
+            this.reset();
+            document.getElementById('exist-fecha').value = hoyISO();
+            renderBusqueda(buscarPacientes(document.getElementById('input-busqueda').value));
+        });
+
+        // --- HISTORIAL ---
+        function obtenerTodasConsultas() {
+            const db = obtenerDB();
+            const consultas = [];
+            db.pacientes.forEach(p => {
+                p.consultas.forEach(c => {
+                    consultas.push({
+                        ...c,
+                        pacienteId: p.id,
+                        nombre: p.nombre,
+                        apellidos: p.apellidos,
+                        nombreCompleto: `${p.nombre} ${p.apellidos}`,
+                        nombrePadre: p.nombrePadre,
+                        nombreMadre: p.nombreMadre,
+                        historiaPatologicaPadres: p.historiaPatologicaPadres || ''
+                    });
+                });
+            });
+            return consultas.sort((a, b) => b.fecha.localeCompare(a.fecha));
+        }
+
+        function renderConsultaCompleta(consulta) {
+            const datosPaciente = {
+                nombrePadre: consulta.nombrePadre,
+                nombreMadre: consulta.nombreMadre,
+                historiaPatologicaPadres: consulta.historiaPatologicaPadres
+            };
+
+            return `
+                <div class="item-consulta" data-id="${consulta.id}">
+                    <button type="button" class="item-consulta-resumen">
+                        <strong>${consulta.nombreCompleto}</strong>
+                        <span class="fecha-consulta">${formatearFecha(consulta.fecha)}</span>
+                        <span class="chevron">▶</span>
+                    </button>
+                    <div class="item-consulta-detalle">
+                        ${renderDatos(camposPacienteDetalle, datosPaciente)}
+                        ${renderDatos(camposConsulta, consulta)}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderHistorial() {
+            const desde = document.getElementById('filtro-desde').value;
+            const hasta = document.getElementById('filtro-hasta').value;
+            const todas = obtenerTodasConsultas();
+            let consultas = [...todas];
+
+            if (desde) consultas = consultas.filter(c => c.fecha >= desde);
+            if (hasta) consultas = consultas.filter(c => c.fecha <= hasta);
+
+            const lista = document.getElementById('lista-historial');
+
+            if (todas.length === 0) {
+                lista.innerHTML = '<div class="vacio">No hay consultas registradas. El historial aparecerá aquí cuando guarde pacientes.</div>';
+                return;
+            }
+
+            if (consultas.length === 0) {
+                lista.innerHTML = '<div class="vacio">No hay consultas en el período seleccionado.</div>';
+                return;
+            }
+
+            const porFecha = {};
+            consultas.forEach(c => {
+                if (!porFecha[c.fecha]) porFecha[c.fecha] = [];
+                porFecha[c.fecha].push(c);
+            });
+
+            const fechasOrdenadas = Object.keys(porFecha).sort((a, b) => b.localeCompare(a));
+
+            lista.innerHTML = fechasOrdenadas.map(fecha => `
+                <div class="grupo-fecha">
+                    <h3>${formatearFecha(fecha)} — ${porFecha[fecha].length} consulta(s)</h3>
+                    ${porFecha[fecha].map(c => renderConsultaCompleta(c)).join('')}
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('lista-historial').addEventListener('click', (e) => {
+            const resumen = e.target.closest('.item-consulta-resumen');
+            if (!resumen) return;
+            resumen.closest('.item-consulta').classList.toggle('abierto');
+        });
+
+        document.getElementById('filtro-desde').addEventListener('change', renderHistorial);
+        document.getElementById('filtro-hasta').addEventListener('change', renderHistorial);
+        document.getElementById('btn-limpiar-filtro').addEventListener('click', () => {
+            document.getElementById('filtro-desde').value = '';
+            document.getElementById('filtro-hasta').value = '';
+            renderHistorial();
+        });
+
+        if (window.electronAPI?.esMac) {
+            document.body.classList.add('app-mac');
+            document.getElementById('subtitulo').textContent =
+                'Aplicación de escritorio para macOS · Datos guardados localmente';
+        } else if (window.electronAPI?.esWindows) {
+            document.body.classList.add('app-pc');
+            document.getElementById('subtitulo').textContent =
+                'Aplicación de escritorio para Windows · Datos guardados localmente';
+        }
+    </script>
+</body>
+</html>
